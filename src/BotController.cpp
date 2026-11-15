@@ -1,4 +1,5 @@
 #include "BotController.hpp"
+#include <Geode/modify/GJBaseGameLayer.hpp>
 #include <Geode/modify/PlayLayer.hpp>
 
 using namespace geode::prelude;
@@ -27,11 +28,15 @@ void BotController::logState() {
     log::info("Phone Bot: estado actual = {}", enabled ? "activado" : "desactivado");
 }
 
-// Autoplay v2 (modo cubo): en cada frame, si el bot está activado, busca
-// el obstáculo más cercano por delante a la altura del suelo y salta.
-// v2 corrige v1: m_objects no viene ordenado por X, así que ya no se
-// corta el escaneo al encontrar un objeto lejano; se busca el más cercano.
-class $modify(BotPlayLayer, PlayLayer) {
+// Autoplay v3 (modo cubo): igual que v2, pero con el hook en
+// GJBaseGameLayer en vez de PlayLayer.
+//
+// update(float) está declarado en GJBaseGameLayer, no en PlayLayer.
+// El $modify de PlayLayer nunca registraba el hook, así que runBot()
+// jamás se ejecutaba y el bot nunca saltaba. Al enganchar
+// GJBaseGameLayer, el hook sí se registra; runBot solo actúa cuando
+// la capa es un PlayLayer de verdad (así no corre en el editor).
+class $modify(BotGameLayer, GJBaseGameLayer) {
     struct Fields {
         bool m_botHolding = false;
         float m_botHoldTimer = 0.f;
@@ -39,16 +44,22 @@ class $modify(BotPlayLayer, PlayLayer) {
 
     void update(float dt) {
         runBot(dt);
-        PlayLayer::update(dt);
+        GJBaseGameLayer::update(dt);
     }
 
     void runBot(float dt) {
+        // Solo en un nivel jugable, no en el editor.
+        auto* layer = typeinfo_cast<PlayLayer*>(this);
+        if (!layer) {
+            return;
+        }
+
         auto* player = m_player1;
         if (!player) {
             return;
         }
 
-        if (!BotController::isEnabled() || m_isPaused || player->m_isDead) {
+        if (!BotController::isEnabled() || layer->m_isPaused || player->m_isDead) {
             if (m_fields->m_botHolding) {
                 player->releaseButton(PlayerButton::Jump);
                 m_fields->m_botHolding = false;
