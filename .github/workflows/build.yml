@@ -18,12 +18,23 @@ jobs:
       fail-fast: false
       matrix:
         config:
+          - name: Windows
+            target: Windows
+            os: windows-latest
+          - name: macOS
+            target: MacOS
+            os: macos-latest
+          - name: iOS
+            target: iOS
+            os: macos-latest
           - name: Android 32-bit
             target: Android32
+            os: ubuntu-latest
           - name: Android 64-bit
             target: Android64
+            os: ubuntu-latest
 
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.config.os }}
 
     steps:
       - uses: actions/checkout@v5
