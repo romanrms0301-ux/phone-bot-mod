@@ -8,9 +8,12 @@
   },
   "id": "romanrmm04.phone-bot-mod",
   "name": "Phone Bot Mod",
-  "version": "v1.0.3",
+  "version": "v1.0.4",
   "developer": "romanrmm04",
   "description": "Bot que juega solo, para todas las plataformas",
+  "links": {
+    "source": "https://github.com/romanrms0301-ux/phone-bot-mod"
+  },
   "settings": {
     "bot-enabled": {
       "default": false,
