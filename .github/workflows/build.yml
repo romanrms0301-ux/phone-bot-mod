@@ -19,7 +19,7 @@ jobs:
       matrix:
         config:
           - name: Windows
-            target: Windows
+            target: Win64
             os: windows-latest
           - name: macOS
             target: MacOS
