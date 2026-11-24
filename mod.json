@@ -1,19 +1,22 @@
 {
   "geode": "6.0.0-beta.2",
   "gd": {
-    "android": "2.2091"
+    "win": "2.2091",
+    "mac": "2.2091",
+    "android": "2.2091",
+    "ios": "2.2091"
   },
   "id": "romanrmm04.phone-bot-mod",
   "name": "Phone Bot Mod",
-  "version": "v1.0.2",
+  "version": "v1.0.3",
   "developer": "romanrmm04",
-  "description": "Bot con menú para teléfonos",
+  "description": "Bot que juega solo, para todas las plataformas",
   "settings": {
     "bot-enabled": {
-      "type": "bool",
-      "name": "Bot Enabled",
+      "default": false,
       "description": "Activa o desactiva el bot",
-      "default": false
+      "name": "Bot Enabled",
+      "type": "bool"
     }
   }
 }
