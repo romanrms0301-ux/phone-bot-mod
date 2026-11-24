@@ -20,7 +20,7 @@ jobs:
         config:
           - name: Windows
             target: Win64
-            os: windows-latest
+            os: windows-2022
           - name: macOS
             target: MacOS
             os: macos-latest
