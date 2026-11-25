@@ -11,6 +11,6 @@ $on_mod(Loaded) {
     if (!BotController::isEnabled()) {
         log::info("Phone Bot cargado, pero permanece desactivado por la configuración.");
     } else {
-        log::info("Phone Bot cargado correctamente y activo (autoplay v3, modo cubo).");
+        log::info("Phone Bot cargado correctamente y activo (autoplay v4, todos los vehículos).");
     }
 }
