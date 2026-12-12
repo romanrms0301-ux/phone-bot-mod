@@ -73,13 +73,15 @@ namespace {
     // Distancia máxima (entre centros) a la que se busca el peligro.
     constexpr float kCubeScanDx = 180.f;
     // Hueco al que salta según el peligro: simple / doble / triple.
-    constexpr float kCubeSingleTriggerGap = 95.f;
+    // v5.1 (2026-12-12): el simple saltaba tarde y moría en el 1% de
+    // Stereo Madness; ahora salta antes y aguanta más.
+    constexpr float kCubeSingleTriggerGap = 125.f;
     constexpr float kCubeDoubleTriggerGap = 115.f;
     constexpr float kCubeTripleTriggerGap = 125.f;
     // Hueco al que salta para subirse a un escalón/pilar.
     constexpr float kCubeStepTriggerGap = 85.f;
     // Cuánto se aguanta el botón según el salto.
-    constexpr float kCubeSingleHold = 0.12f;
+    constexpr float kCubeSingleHold = 0.20f;
     constexpr float kCubeDoubleHold = 0.28f;
     constexpr float kCubeTripleHold = 0.32f;
     constexpr float kCubeStepHold = 0.28f;
@@ -460,7 +462,7 @@ class $modify(BotGameLayer, GJBaseGameLayer) {
             player->pushButton(PlayerButton::Jump);
             m_fields->m_botHolding = true;
             m_fields->m_botHoldTimer = holdTime;
-            log::info("BOT salto v5 px={:.0f} gap={:.0f} ancho={:.0f} hold={} {}",
+            log::info("BOT salto v5.1 px={:.0f} gap={:.0f} ancho={:.0f} hold={} {}",
                 px, threat.gap, threat.width, holdTime,
                 threat.isStep ? "escalon" : "pincho");
         }
