@@ -1,0 +1,118 @@
+name: Publish Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: publish mod to index
+        default: true
+        type: boolean
+      debug:
+        description: enable tmate debug
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Publish Release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Define variables
+        id: info
+        run: |
+          # gets the latest successful build run from the main branch
+          BRANCH=main
+          API_URL="https://api.github.com/repos/romanrms0301-ux/phone-bot-mod/actions/workflows/build.yml/runs?per_page=1&branch=$BRANCH&event=push&status=success"
+          RUN_ID=$(curl $API_URL | jq .workflow_runs[0].id)
+          VERSION=$(jq -r .version mod.json)
+          # guarantee v prefix
+          VERSION=v${VERSION#v}
+
+          echo "run_id=$RUN_ID" >> $GITHUB_OUTPUT
+          echo "version=$VERSION" >> $GITHUB_OUTPUT
+
+      - name: Download Windows build
+        uses: actions/download-artifact@v4
+        with:
+          run-id: ${{ steps.info.outputs.run_id }}
+          name: geode-mod-Win64
+          path: ${{ github.workspace }}/artifacts/win
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Download macOS build
+        uses: actions/download-artifact@v4
+        with:
+          run-id: ${{ steps.info.outputs.run_id }}
+          name: geode-mod-MacOS
+          path: ${{ github.workspace }}/artifacts/mac
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Download iOS build
+        uses: actions/download-artifact@v4
+        with:
+          run-id: ${{ steps.info.outputs.run_id }}
+          name: geode-mod-iOS
+          path: ${{ github.workspace }}/artifacts/ios
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Download Android 32-bit build
+        uses: actions/download-artifact@v4
+        with:
+          run-id: ${{ steps.info.outputs.run_id }}
+          name: geode-mod-Android32
+          path: ${{ github.workspace }}/artifacts/android32
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Download Android 64-bit build
+        uses: actions/download-artifact@v4
+        with:
+          run-id: ${{ steps.info.outputs.run_id }}
+          name: geode-mod-Android64
+          path: ${{ github.workspace }}/artifacts/android64
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      # fetches latest cli
+      - name: Setup CLI
+        uses: geode-sdk/cli/.github/actions/setup@main
+
+      - name: Merge all platforms into one .geode
+        run: |
+          mkdir -p merge out
+          cp ./artifacts/win/*.geode merge/win.geode
+          cp ./artifacts/mac/*.geode merge/mac.geode
+          cp ./artifacts/ios/*.geode merge/ios.geode
+          cp ./artifacts/android32/*.geode merge/android32.geode
+          cp ./artifacts/android64/*.geode merge/android64.geode
+          # merge combines everything into the first file
+          geode package merge --zstd --optimize-pngs merge/win.geode merge/mac.geode merge/ios.geode merge/android32.geode merge/android64.geode
+          cp merge/win.geode out/romanrmm04.phone-bot-mod.geode
+
+      - name: Create Release
+        id: create_release
+        uses: softprops/action-gh-release@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tag_name: ${{ steps.info.outputs.version }}
+          name: Phone Bot Mod ${{ steps.info.outputs.version }}
+          files: |
+            ./out/romanrmm04.phone-bot-mod.geode
+
+      - name: Publish to index
+        if: ${{ inputs.publish }}
+        run: |
+          # wait a little for the release to be properly up
+          sleep 10
+          geode index login --token ${{ secrets.GEODE_TOKEN }}
+          geode index mods update https://github.com/romanrms0301-ux/phone-bot-mod/releases/download/${{ steps.info.outputs.version }}/romanrmm04.phone-bot-mod.geode
+
+      - name: Setup tmate session
+        if: ${{ !cancelled() && inputs.debug }}
+        uses: mxschmitt/action-tmate@v3
+        with:
+          limit-access-to-actor: true
