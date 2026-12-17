@@ -1,25 +1,17 @@
 {
-  "geode": "6.0.0",
+  "geode": "2.2091",
   "gd": {
     "win": "2.2091",
-    "mac": "2.2091",
     "android": "2.2091",
+    "mac": "2.2091",
     "ios": "2.2091"
   },
-  "id": "romanrmm04.phone-bot-mod",
-  "name": "Phone Bot Mod",
-  "version": "v1.0.0",
-  "developer": "romanrmm04",
-  "description": "Bot que juega solo, para todas las plataformas",
-  "links": {
-    "source": "https://github.com/romanrms0301-ux/phone-bot-mod"
-  },
-  "settings": {
-    "bot-enabled": {
-      "default": false,
-      "description": "Activa o desactiva el bot",
-      "name": "Bot Enabled",
-      "type": "bool"
-    }
+  "id": "tuusuario.phonebot",
+  "name": "PhoneBot",
+  "version": "v1.0.1",
+  "developer": "tuusuario",
+  "description": "Showcase bot",
+  "dependencies": {
+    "geode.node-ids": ">=v1.23.3"
   }
 }
