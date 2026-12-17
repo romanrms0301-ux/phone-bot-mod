@@ -6,10 +6,10 @@
     "mac": "2.2091",
     "ios": "2.2091"
   },
-  "id": "tuusuario.phonebot",
-  "name": "PhoneBot",
+  "id": "romanrmm04.phonebotmod",
+  "name": "Phone Bot Mod",
   "version": "v1.0.1",
-  "developer": "tuusuario",
+  "developer": "romanrmm04",
   "description": "Showcase bot",
   "dependencies": {
     "geode.node-ids": ">=v1.23.3"
